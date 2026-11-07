@@ -9,7 +9,7 @@
 ## 🟡 EN COURS
 
 - [ ] **#31** Migration VPS → Vercel — **en ligne sur https://mangastore-ten.vercel.app** (projet `arcane-concept-dev/mangastore`, base Neon `mangastore-db` à Francfort, Blob store `mangastore-blob`). Données finales importées le 2026-11-07 (20 tables vérifiées), MangaStore arrêté sur le VPS (`pm2 stop`). Décision : pas de domaine personnalisé (`mangastore.arcane-concept-dev.ch` supprimé du DNS IONOS et du projet Vercel).
-  - **Reste** : changer l’URL du webhook Stripe → `https://mangastore-ten.vercel.app/api/webhooks/stripe` (le secret enregistré en base est prioritaire) ; relier GitHub à Vercel (application GitHub de Vercel) ; mettre à jour les liens vers l’ancienne adresse ; **MangaStore retiré du VPS le 2026-11-08** (pm2, nginx, certificat, dossier, journaux) ; sauvegarde conservée sur le VPS dans `/home/debian/backups/` (à télécharger puis supprimer : elle contient `prod.db` et le `.env`) → voir `DEPLOY_VERCEL.md`
+  - **Reste** : changer l’URL du webhook Stripe → `https://mangastore-ten.vercel.app/api/webhooks/stripe` (le secret enregistré en base est prioritaire) ; relier GitHub à Vercel (application GitHub de Vercel) ; mettre à jour les liens vers l’ancienne adresse ; **MangaStore retiré du VPS le 2026-11-08** (pm2, nginx, certificat, dossier, journaux) ; la sauvegarde faite avant suppression a ensuite été effacée à la demande (code sur GitHub, données dans Neon) → voir `DEPLOY_VERCEL.md`
 
 ## 🟢 BACKLOG
 
