@@ -13,6 +13,7 @@
 | Upload couvertures | écriture dans `public/covers/` | **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`), 4 MB max (limite Vercel : 4,5 MB) |
 | Cron de nettoyage | à brancher à la main | `vercel.json` → `/api/cron/cleanup` 1×/jour. L'endpoint refuse maintenant tout appel si `CRON_SECRET` est absent (avant : `Bearer undefined` passait) |
 | Sitemap | figé au build | régénéré toutes les heures |
+| Affichage en iframe | nginx masquait `X-Frame-Options` et autorisait `arcane-concept-dev.ch` | CSP `frame-ancestors 'self' https://arcane-concept-dev.ch` dans `next.config.ts` (`X-Frame-Options` retiré) |
 | Région | — | fonctions en `fra1` (Francfort), à placer près de la base |
 | Supprimés | `deploy.sh`, `ecosystem.config.js` | sans objet sur Vercel |
 
@@ -30,7 +31,7 @@ Vercel → *Add New Project* → importer le dépôt. Framework : Next.js (auto-
 ### 3. Base PostgreSQL
 Projet → *Storage* → *Create Database* → **Neon**, région **Frankfurt (eu-central-1)**, connecter au projet.
 Vérifier ensuite dans *Settings → Environment Variables* :
-- `DATABASE_URL` = URL **poolée** (host avec `-pooler`), se terminant par `?pgbouncer=true&sslmode=require` (ajouter `pgbouncer=true` si absent) ;
+- `DATABASE_URL` = URL **poolée** (host avec `-pooler`). L'URL fournie par Neon fonctionne telle quelle (testé : 60 requêtes concurrentes, avec et sans `pgbouncer=true`) ;
 - `DATABASE_URL_UNPOOLED` = URL directe (sans `-pooler`).
 
 ### 4. Blob + variables
@@ -69,6 +70,7 @@ Si la recette se fait sur `*.vercel.app`, mettre temporairement `NEXT_PUBLIC_APP
 ### 7. Bascule du domaine
 1. Prévenir / baisser le TTL DNS quelques heures avant.
 2. Mettre le VPS en maintenance (plus de commandes/inscriptions), **ré-exporter** (étape 5b) et **ré-importer avec `--truncate`** (`npm run db:import -- mangastore-dump.json --truncate`) pour ne perdre aucune donnée créée depuis la recette.
+   Récupérer aussi les images ajoutées depuis sur le VPS (`/var/www/mangastore/public/covers/`, servi directement par nginx) : celles qui ne sont pas dans le dépôt sont à y ajouter, puis à redéployer, avant de basculer.
 3. Vercel → *Settings → Domains* → ajouter `mangastore.arcane-concept-dev.ch` ; Vercel affiche l'enregistrement DNS exact à créer chez votre hébergeur de domaine (CNAME pour un sous-domaine).
 4. Remettre `NEXT_PUBLIC_APP_URL` au domaine final et redéployer.
 5. **Stripe** : si l'URL du webhook ne change pas (même domaine), rien à faire. Sinon, créer le nouvel endpoint `https://<domaine>/api/webhooks/stripe` — ⚠ le secret `whsec_…` enregistré dans *Admin → Paramètres* (table `settings`) **a priorité** sur la variable d'environnement : il faut le mettre à jour là aussi.

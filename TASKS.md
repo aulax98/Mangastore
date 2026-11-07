@@ -8,8 +8,9 @@
 
 ## 🟡 EN COURS
 
-- [ ] **#31** Migration VPS → Vercel — **code prêt et vérifié** (PostgreSQL, Vercel Blob, cron, scripts d'export/import des données, `vercel.json`). **Reste (compte Vercel requis)** : dépôt Git, projet Vercel, base Neon, Blob store, variables d'env, import des données, recette, bascule DNS + webhook Stripe → voir `DEPLOY_VERCEL.md`
-  - Non lancés (machine trop juste en RAM) : `next build` complet et `tsc` sur tout le projet → seront exécutés par le build Vercel
+- [ ] **#31** Migration VPS → Vercel — **déployé en test sur https://mangastore-ten.vercel.app** (projet `arcane-concept-dev/mangastore`, base Neon `mangastore-db` à Francfort, Blob store `mangastore-blob`, données importées et vérifiées, build complet OK chez Vercel, smoke tests OK). Le VPS sert toujours le vrai domaine.
+  - **Reste** : recette dans le navigateur (connexion, panier, checkout Stripe test, upload admin), relier GitHub à Vercel, ré-import final des données (`--truncate`), resynchroniser `public/covers`, bascule DNS chez IONOS (supprimer A + AAAA, ajouter CNAME), `NEXT_PUBLIC_APP_URL` = domaine final + redéploiement, puis retrait de MangaStore du VPS → voir `DEPLOY_VERCEL.md`
+  - Webhook Stripe : non testable avant la bascule (l'endpoint enregistré chez Stripe pointe sur le domaine actuel)
 
 ## 🟢 BACKLOG
 

@@ -4,7 +4,7 @@
 // PostgreSQL partout (dev local, preview et prod Vercel).
 //
 // DATABASE_URL          : URL utilisée par l'app. Sur Vercel/Neon, utiliser
-//                         l'URL *poolée* (host "-pooler") + "?pgbouncer=true".
+//                         l'URL *poolée* (host "-pooler"), utilisable telle quelle.
 // DATABASE_URL_UNPOOLED : URL directe, utilisée uniquement par Prisma Migrate
 //                         (prisma migrate deploy). En local, même valeur que
 //                         DATABASE_URL. Les deux variables doivent exister
