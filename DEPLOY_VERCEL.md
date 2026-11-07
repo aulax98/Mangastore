@@ -1,7 +1,8 @@
 # 🚀 Déploiement sur Vercel
 
 > Migration depuis le VPS (PM2 + SQLite) vers Vercel (serverless + PostgreSQL + Blob).
-> L'ancien site sur le VPS reste intact et en ligne jusqu'à la bascule : rien ici ne le modifie.
+> **État au 2026-11-07** : le site est publié sur **https://mangastore-ten.vercel.app**, sans domaine personnalisé (le sous-domaine `mangastore.arcane-concept-dev.ch` a été supprimé du DNS IONOS et du projet Vercel). MangaStore est arrêté sur le VPS (`pm2 stop`), pas encore supprimé.
+> Si un domaine est rattaché plus tard : chez IONOS, un sous-domaine porte des lignes MX/TXT/CNAME de messagerie qui interdisent un CNAME, donc utiliser des enregistrements **A** vers les IP indiquées par Vercel (ex. `216.198.79.1`, `64.29.17.1`), sans ligne AAAA, puis remettre `NEXT_PUBLIC_APP_URL` et redéployer.
 
 ## Ce qui a changé dans le code
 

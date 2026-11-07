@@ -8,9 +8,8 @@
 
 ## 🟡 EN COURS
 
-- [ ] **#31** Migration VPS → Vercel — **déployé en test sur https://mangastore-ten.vercel.app** (projet `arcane-concept-dev/mangastore`, base Neon `mangastore-db` à Francfort, Blob store `mangastore-blob`, données importées et vérifiées, build complet OK chez Vercel, smoke tests OK). Le VPS sert toujours le vrai domaine.
-  - **Reste** : recette dans le navigateur (connexion, panier, checkout Stripe test, upload admin), relier GitHub à Vercel, ré-import final des données (`--truncate`), resynchroniser `public/covers`, bascule DNS chez IONOS (supprimer A + AAAA, ajouter CNAME), `NEXT_PUBLIC_APP_URL` = domaine final + redéploiement, puis retrait de MangaStore du VPS → voir `DEPLOY_VERCEL.md`
-  - Webhook Stripe : non testable avant la bascule (l'endpoint enregistré chez Stripe pointe sur le domaine actuel)
+- [ ] **#31** Migration VPS → Vercel — **en ligne sur https://mangastore-ten.vercel.app** (projet `arcane-concept-dev/mangastore`, base Neon `mangastore-db` à Francfort, Blob store `mangastore-blob`). Données finales importées le 2026-11-07 (20 tables vérifiées), MangaStore arrêté sur le VPS (`pm2 stop`). Décision : pas de domaine personnalisé (`mangastore.arcane-concept-dev.ch` supprimé du DNS IONOS et du projet Vercel).
+  - **Reste** : changer l’URL du webhook Stripe → `https://mangastore-ten.vercel.app/api/webhooks/stripe` (le secret enregistré en base est prioritaire) ; relier GitHub à Vercel (application GitHub de Vercel) ; mettre à jour les liens vers l’ancienne adresse ; plus tard, retirer MangaStore du VPS (pm2, nginx, certificat, dossier) après sauvegarde hors VPS de `prod.db` et `.env` → voir `DEPLOY_VERCEL.md`
 
 ## 🟢 BACKLOG
 
