@@ -1,0 +1,338 @@
+// ============================================================
+// PRISMA SCHEMA — E-commerce Manga
+// ============================================================
+// PostgreSQL partout (dev local, preview et prod Vercel).
+//
+// DATABASE_URL          : URL utilisée par l'app. Sur Vercel/Neon, utiliser
+//                         l'URL *poolée* (host "-pooler") + "?pgbouncer=true".
+// DATABASE_URL_UNPOOLED : URL directe, utilisée uniquement par Prisma Migrate
+//                         (prisma migrate deploy). En local, même valeur que
+//                         DATABASE_URL. Les deux variables doivent exister
+//                         pour que la CLI Prisma accepte le schéma.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// ─── CATALOGUE ───────────────────────────────────────────────
+
+model Genre {
+  id     String  @id @default(cuid())
+  slug   String  @unique
+  name   String
+  color  String  @default("#E63946")
+  mangas MangaGenre[]
+
+  @@map("genres")
+}
+
+model Author {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  bio         String?
+  nationality String?
+  mangas      MangaAuthor[]
+
+  @@map("authors")
+}
+
+model Publisher {
+  id     String  @id @default(cuid())
+  slug   String  @unique
+  name   String
+  mangas Manga[]
+
+  @@map("publishers")
+}
+
+model Manga {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  synopsis    String
+  coverColor  String        @default("#1a1a2e")
+  coverImage  String?
+  demographic String        @default("shonen") // shonen | seinen | shojo | josei | kodomomuke
+  status      String        @default("ongoing") // ongoing | completed | hiatus
+  rating       Float         @default(0)
+  reviewCount  Int           @default(0)
+  salesCount   Int           @default(0)
+  isBestseller Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  publisherId String
+  publisher   Publisher     @relation(fields: [publisherId], references: [id])
+  genres      MangaGenre[]
+  authors     MangaAuthor[]
+  volumes     Volume[]
+  reviews     Review[]
+  wishlistItems WishlistItem[]
+
+  @@map("mangas")
+}
+
+// Tables de jointure Manga ↔ Genre / Author
+model MangaGenre {
+  mangaId String
+  genreId String
+  manga   Manga  @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([mangaId, genreId])
+  @@map("manga_genres")
+}
+
+model MangaAuthor {
+  mangaId  String
+  authorId String
+  role     String @default("auteur") // auteur | dessinateur | scénariste
+  manga    Manga  @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  author   Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@id([mangaId, authorId])
+  @@map("manga_authors")
+}
+
+model Volume {
+  id             String   @id @default(cuid())
+  mangaId        String
+  number         Int
+  title          String?
+  price          Float
+  promoPrice     Float?
+  stock          Int      @default(0)
+  isbn           String?  @unique
+  coverImage     String?
+  releaseDate    DateTime
+  isNew          Boolean  @default(false)
+  stripePriceId  String?  // Stripe Price ID (price_xxx) — optionnel
+  createdAt      DateTime @default(now())
+
+  manga      Manga       @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([mangaId, number])
+  @@map("volumes")
+}
+
+// ─── USERS & AUTH ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?
+  image         String?
+  role          String    @default("customer") // customer | admin
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  reviews       Review[]
+  addresses     Address[]
+  cart          CartItem[]
+  wishlist      WishlistItem[]
+  newsletter    Newsletter?
+
+  @@map("users")
+}
+
+// NextAuth.js models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("password_reset_tokens")
+}
+
+// ─── ADRESSES ─────────────────────────────────────────────────
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  firstName  String
+  lastName   String
+  street     String
+  complement String?
+  city       String
+  postalCode String
+  country    String  @default("FR")
+  isDefault  Boolean @default(false)
+  phone      String?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@map("addresses")
+}
+
+// ─── PANIER ───────────────────────────────────────────────────
+
+model CartItem {
+  id       String @id @default(cuid())
+  userId   String
+  volumeId String
+  quantity Int    @default(1)
+  addedAt  DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  volume Volume @relation(fields: [volumeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, volumeId])
+  @@map("cart_items")
+}
+
+// ─── COMMANDES ────────────────────────────────────────────────
+
+model Order {
+  id                   String    @id @default(cuid())
+  userId               String
+  status               String    @default("PENDING") // PENDING | PAID | SHIPPED | DELIVERED | CANCELLED
+  subtotal             Float
+  shipping             Float     @default(0)
+  total                Float
+  stripeSessionId      String?   @unique
+  stripePaymentId      String?
+  trackingNumber       String?
+  shippingAddressId    String?
+  shippingAddressData  String?   // JSON snapshot de l'adresse (nom, rue, ville…)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user            User        @relation(fields: [userId], references: [id])
+  shippingAddress Address?    @relation(fields: [shippingAddressId], references: [id])
+  items           OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String
+  volumeId         String? // optionnel : les articles mock n'ont pas d'ID DB
+  mangaTitle       String  // dénormalisé pour historique stable
+  volumeNumber     Int
+  quantity         Int
+  priceAtPurchase  Float
+  coverColor       String  @default("#1a1a2e")
+
+  order  Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  volume Volume? @relation(fields: [volumeId], references: [id])
+
+  @@map("order_items")
+}
+
+// ─── AVIS ─────────────────────────────────────────────────────
+
+model Review {
+  id        String   @id @default(cuid())
+  mangaId   String
+  userId    String
+  rating    Int      // 1-5
+  comment   String?
+  verified  Boolean  @default(false) // acheteur vérifié
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  manga Manga @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([mangaId, userId])
+  @@map("reviews")
+}
+
+// ─── WISHLIST ─────────────────────────────────────────────────
+
+model WishlistItem {
+  id      String   @id @default(cuid())
+  userId  String
+  mangaId String
+  addedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  manga Manga @relation(fields: [mangaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, mangaId])
+  @@map("wishlist_items")
+}
+
+// ─── NEWSLETTER ───────────────────────────────────────────────
+
+model Newsletter {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  userId      String?  @unique
+  subscribedAt DateTime @default(now())
+  active      Boolean  @default(true)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("newsletter")
+}
+
+// ─── PARAMÈTRES SYSTÈME ───────────────────────────────────────
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}

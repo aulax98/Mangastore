@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+/* ============================================================
+   DESIGN TOKENS — E-commerce Manga — Direction: Brutaliste
+   ============================================================ */
+
+@theme inline {
+  /* Couleurs */
+  --color-bg:           #0A0A0A;
+  --color-surface:      #1A1A1A;
+  --color-surface-2:    #2A2A2A;
+  --color-text:         #F5F0E8;
+  --color-text-muted:   #888880;
+  --color-primary:      #FF2D2D;
+  --color-secondary:    #FFE500;
+  --color-border:       #F5F0E8;
+
+  /* Fonts */
+  --font-display: var(--font-bebas), sans-serif;
+  --font-ui:      var(--font-space-grotesk), sans-serif;
+  --font-body:    var(--font-ibm-plex-mono), monospace;
+
+  /* Spacing custom */
+  --spacing-section: clamp(3rem, 8vw, 8rem);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #0A0A0A;
+  color: #F5F0E8;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #0A0A0A;
+  color: #F5F0E8;
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-bebas), sans-serif;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #F5F0E8;
+}
+
+h1 { font-size: clamp(4rem, 10vw, 9rem); }
+h2 { font-size: clamp(2.5rem, 6vw, 5rem); }
+h3 { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+
+/* ============================================================
+   COMPONENTS UTILITAIRES
+   ============================================================ */
+
+/* Bouton brutaliste primaire */
+.btn-brutal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  background-color: #FF2D2D;
+  color: #F5F0E8;
+  font-family: var(--font-bebas), sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 3px solid #F5F0E8;
+  box-shadow: 6px 6px 0px #F5F0E8;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+}
+.btn-brutal:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0px #F5F0E8;
+}
+.btn-brutal:active {
+  transform: translate(6px, 6px);
+  box-shadow: 0px 0px 0px #F5F0E8;
+}
+
+/* Bouton outline */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 2rem;
+  background-color: transparent;
+  color: #F5F0E8;
+  font-family: var(--font-bebas), sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 3px solid #F5F0E8;
+  box-shadow: 6px 6px 0px #FF2D2D;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 100ms;
+}
+.btn-outline:hover {
+  background-color: #1A1A1A;
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0px #FF2D2D;
+}
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-bebas), sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 2px solid currentColor;
+}
+.badge-red    { color: #FF2D2D; border-color: #FF2D2D; }
+.badge-yellow { color: #FFE500; border-color: #FFE500; }
+.badge-white  { color: #F5F0E8; border-color: #F5F0E8; }
+
+/* Carte produit brutaliste */
+.card-manga {
+  background-color: #1A1A1A;
+  border: 3px solid #F5F0E8;
+  box-shadow: 6px 6px 0px #F5F0E8;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+  cursor: pointer;
+  overflow: hidden;
+}
+.card-manga:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 9px 9px 0px #FF2D2D;
+}
+
+/* Strip marquee */
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 3px solid #F5F0E8;
+  border-bottom: 3px solid #F5F0E8;
+  background-color: #FF2D2D;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 20s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Section reveal au scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0A0A0A; }
+::-webkit-scrollbar-thumb { background: #FF2D2D; border: 2px solid #0A0A0A; }
+
+/* ============================================================
+   RESPONSIVE — Mobile First
+   ============================================================ */
+
+/* Utilitaires responsive */
+.mobile-only  { display: none !important; }
+.desktop-only { display: block !important; }
+
+/* Padding de section adaptatif */
+.section-pad {
+  padding-left: clamp(1rem, 4vw, 2rem);
+  padding-right: clamp(1rem, 4vw, 2rem);
+}
+
+/* ── 768px (tablette) ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Boutons */
+  .btn-brutal,
+  .btn-outline {
+    font-size: 1rem;
+    padding: 0.65rem 1.5rem;
+    box-shadow: 4px 4px 0px #F5F0E8;
+  }
+  .btn-brutal:hover,
+  .btn-outline:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px #F5F0E8;
+  }
+
+  /* Masquage/affichage mobile */
+  .hidden-mobile  { display: none !important; }
+  .show-mobile    { display: block !important; }
+  .mobile-only    { display: block !important; }
+  .desktop-only   { display: none !important; }
+
+  /* Grilles compte / commandes */
+  .compte-layout,
+  .commandes-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Checkout */
+  .checkout-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Steps checkout — scroll horizontal */
+  .checkout-steps {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Panier */
+  .panier-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .panier-sticky {
+    position: static !important;
+  }
+
+  /* Footer bottom bar */
+  .footer-bottom {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.75rem !important;
+  }
+  .footer-links {
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+  }
+
+  /* Admin layout */
+  .admin-layout {
+    flex-direction: column !important;
+  }
+}
+
+/* ── 480px (mobile) ───────────────────────────────────────── */
+@media (max-width: 480px) {
+  /* Header */
+  .header-actions .compte-link {
+    display: none !important;
+  }
+
+  /* Hero — masquer le visuel carte */
+  .hero-visual {
+    display: none !important;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+    padding: 2.5rem 1rem !important;
+  }
+  .hero-stats {
+    gap: 1.5rem !important;
+  }
+
+  /* Titres de section */
+  h1 { font-size: clamp(3rem, 12vw, 5rem); }
+  h2 { font-size: clamp(2rem, 8vw, 3.5rem); }
+
+  /* Boutons */
+  .btn-brutal,
+  .btn-outline {
+    font-size: 0.9rem;
+    padding: 0.6rem 1.25rem;
+  }
+
+  /* Formulaires */
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Checkout steps — texte court */
+  .step-label-short { display: inline !important; }
+  .step-label-full  { display: none !important; }
+
+  /* Stats hero */
+  .hero-stats > div p:first-child {
+    font-size: 1.5rem !important;
+  }
+}
+
+/* ── 360px (petits mobiles) ───────────────────────────────── */
+@media (max-width: 360px) {
+  .btn-brutal,
+  .btn-outline {
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+  }
+}
